@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🦕 恐龍可愛計算機</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #87CEEB 0%, #98FB98 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .calculator {
+            background: #fff;
+            border-radius: 30px;
+            padding: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            max-width: 800px;
+            width: 90vw;
+            border: 5px solid #FFB6C1;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .calculator::before {
+            content: "";
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 100px;
+            height: 100px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="50" font-size="60">🦕</text></svg>') no-repeat;
+            background-size: contain;
+            opacity: 0.3;
+        }
+
+        .title {
+            text-align: center;
+            color: #4A90E2;
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .display {
+            background: #2C3E50;
+            color: #2ECC71;
+            font-size: 36px;
+            font-weight: bold;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            text-align: right;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            box-shadow: inset 0 4px 8px rgba(0,0,0,0.3);
+            font-family: 'Courier New', monospace;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+        
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            flex: 1;
+        }
+
+        button {
+            padding: 18px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            min-height: 60px;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .number {
+            background: linear-gradient(135deg, #FFE4B5 0%, #FFDAB9 100%);
+            color: #8B4513;
+            border: 3px solid #DEB887;
+        }
+
+        .operator {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);
+            color: white;
+            border: 3px solid #FF4757;
+        }
+
+        .equals {
+            background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);
+            color: white;
+            border: 3px solid #26D0CE;
+        }
+
+        .clear {
+            background: linear-gradient(135deg, #A8E6CF 0%, #88D8A3 100%);
+            color: #2D5A27;
+            border: 3px solid #7FCDCD;
+        }
+
+        .zero {
+            grid-column: span 3;
+        }
+        
+        .equals {
+            grid-row: span 2;
+        }
+
+        .dino-animation {
+            position: absolute;
+            font-size: 30px;
+            pointer-events: none;
+            z-index: 100;
+            animation: dinoJump 1s ease-out;
+        }
+
+        @keyframes dinoJump {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(-30px) scale(1.2);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-60px) scale(0.8);
+                opacity: 0;
+            }
+        }
+
+        .easter-egg {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 16px;
+            color: #7B68EE;
+            font-style: italic;
+        }
+        
+        .fireworks {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        
+        .firework {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            position: absolute;
+            animation: fireworkExplode 1.5s ease-out;
+        }
+        
+        @keyframes fireworkExplode {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+        
+        .celebration {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            pointer-events: none;
+            z-index: 1001;
+            animation: celebrationPulse 1s ease-out;
+        }
+        
+        @keyframes celebrationPulse {
+            0% {
+                transform: translate(-50%, -50%) scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2) rotate(180deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .calculator {
+                max-width: 95vw;
+                margin: 10px;
+                padding: 15px;
+            }
+            
+            .main-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .buttons {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .zero {
+                grid-column: span 2;
+            }
+            
+            .equals {
+                grid-row: span 1;
+            }
+            
+            button {
+                padding: 15px;
+                font-size: 16px;
+            }
+            
+            .display {
+                font-size: 28px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <h1 class="title">🦕 恐龍計算機 🦖</h1>
+        <div class="display" id="display">0</div>
+        <div class="main-content">
+            <div class="buttons">
+                <button class="clear" onclick="clearAll()">🌿 清除</button>
+                <button class="operator" onclick="deleteLast()" title="恐龍幫你刪除！">🌋 <span style="font-size: 24px">⌫</span></button>
+                <button class="operator" onclick="appendOperator('/')" title="恐龍覺得這個很簡單！">🦴 <span style="font-size: 28px">÷</span></button>
+                <button class="operator" onclick="appendOperator('*')" title="恐龍喜歡乘法！">🥚 <span style="font-size: 28px">×</span></button>
+                <button class="operator" onclick="appendOperator('-')" title="恐龍減法很厲害！">🦕 <span style="font-size: 28px">-</span></button>
+                <button class="operator" onclick="appendOperator('+')" title="恐龍加法最棒了！">🦖 <span style="font-size: 28px">+</span></button>
+                
+                <button class="number" onclick="appendNumber('7')">7</button>
+                <button class="number" onclick="appendNumber('8')">8</button>
+                <button class="number" onclick="appendNumber('9')">9</button>
+                <button class="number" onclick="appendNumber('4')">4</button>
+                <button class="number" onclick="appendNumber('5')">5</button>
+                <button class="number" onclick="appendNumber('6')">6</button>
+                
+                <button class="number" onclick="appendNumber('1')">1</button>
+                <button class="number" onclick="appendNumber('2')">2</button>
+                <button class="number" onclick="appendNumber('3')">3</button>
+                <button class="number zero" onclick="appendNumber('0')">0</button>
+                <button class="number" onclick="appendNumber('.')">.</button>
+                <button class="equals" onclick="calculate()" title="恐龍來算答案！">🎉 <span style="font-size: 28px">=</span></button>
+            </div>
+        </div>
+        <div class="easter-egg">🦴 恐龍說：數學很有趣喔！ 🌿</div>
+    </div>
+
+    <script>
+        let display = document.getElementById('display');
+        let currentInput = '0';
+        let operator = null;
+        let previousInput = null;
+        let waitingForInput = false;
+
+        const dinoEmojis = ['🦕', '🦖', '🦴', '🥚', '🌿', '🌋'];
+        
+        // 音效系統
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(frequency, duration, type = 'sine') {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = type;
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+        
+        function playNumberSound() {
+            playSound(800, 0.1, 'sine');
+        }
+        
+        function playOperatorSound() {
+            playSound(600, 0.2, 'square');
+        }
+        
+        function playClearSound() {
+            playSound(400, 0.3, 'sawtooth');
+        }
+        
+        function playEqualsSound() {
+            // 播放成功音效序列
+            setTimeout(() => playSound(523, 0.2), 0);   // C
+            setTimeout(() => playSound(659, 0.2), 100); // E
+            setTimeout(() => playSound(784, 0.3), 200); // G
+        }
+        
+        function updateDisplay() {
+            display.textContent = currentInput;
+        }
+
+        function appendNumber(number) {
+            playNumberSound();
+            if (waitingForInput) {
+                currentInput = number;
+                waitingForInput = false;
+            } else {
+                currentInput = currentInput === '0' ? number : currentInput + number;
+            }
+            updateDisplay();
+            createDinoAnimation();
+        }
+
+        function appendOperator(op) {
+            playOperatorSound();
+            if (operator && !waitingForInput) {
+                calculate();
+            }
+            operator = op;
+            previousInput = currentInput;
+            waitingForInput = true;
+            createDinoAnimation();
+        }
+
+        function calculate() {
+            if (operator && previousInput !== null && !waitingForInput) {
+                let prev = parseFloat(previousInput);
+                let current = parseFloat(currentInput);
+                let result;
+
+                switch (operator) {
+                    case '+':
+                        result = prev + current;
+                        break;
+                    case '-':
+                        result = prev - current;
+                        break;
+                    case '*':
+                        result = prev * current;
+                        break;
+                    case '/':
+                        if (current === 0) {
+                            alert('🦕 恐龍說：不可以除以零喔！');
+                            return;
+                        }
+                        result = prev / current;
+                        break;
+                    default:
+                        return;
+                }
+
+                currentInput = result.toString();
+                if (currentInput.length > 12) {
+                    currentInput = parseFloat(result).toExponential(6);
+                }
+                
+                operator = null;
+                previousInput = null;
+                waitingForInput = true;
+                updateDisplay();
+                playEqualsSound();
+                createCelebrationEffect();
+                createSpecialDinoAnimation();
+            }
+        }
+
+        function clearAll() {
+            playClearSound();
+            currentInput = '0';
+            operator = null;
+            previousInput = null;
+            waitingForInput = false;
+            updateDisplay();
+            createDinoAnimation();
+        }
+
+        function deleteLast() {
+            playOperatorSound();
+            if (currentInput.length > 1) {
+                currentInput = currentInput.slice(0, -1);
+            } else {
+                currentInput = '0';
+            }
+            updateDisplay();
+            createDinoAnimation();
+        }
+
+        function createDinoAnimation() {
+            const dino = document.createElement('div');
+            dino.className = 'dino-animation';
+            dino.textContent = dinoEmojis[Math.floor(Math.random() * dinoEmojis.length)];
+            
+            const rect = display.getBoundingClientRect();
+            dino.style.position = 'fixed';
+            dino.style.left = (rect.left + Math.random() * rect.width) + 'px';
+            dino.style.top = rect.bottom + 'px';
+            
+            document.body.appendChild(dino);
+            
+            setTimeout(() => {
+                document.body.removeChild(dino);
+            }, 1000);
+        }
+
+        function createSpecialDinoAnimation() {
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => createDinoAnimation(), i * 200);
+            }
+        }
+        
+        function createCelebrationEffect() {
+            // 創建慶祝文字
+            const celebration = document.createElement('div');
+            celebration.className = 'celebration';
+            celebration.textContent = '🎉🦕🎊';
+            document.body.appendChild(celebration);
+            
+            setTimeout(() => {
+                if (document.body.contains(celebration)) {
+                    document.body.removeChild(celebration);
+                }
+            }, 1000);
+            
+            // 創建煙火效果
+            createFireworks();
+        }
+        
+        function createFireworks() {
+            const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD'];
+            const fireworksContainer = document.createElement('div');
+            fireworksContainer.className = 'fireworks';
+            document.body.appendChild(fireworksContainer);
+            
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const firework = document.createElement('div');
+                    firework.className = 'firework';
+                    firework.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    firework.style.left = Math.random() * window.innerWidth + 'px';
+                    firework.style.top = Math.random() * window.innerHeight + 'px';
+                    
+                    fireworksContainer.appendChild(firework);
+                    
+                    setTimeout(() => {
+                        if (fireworksContainer.contains(firework)) {
+                            fireworksContainer.removeChild(firework);
+                        }
+                    }, 1500);
+                }, i * 50);
+            }
+            
+            setTimeout(() => {
+                if (document.body.contains(fireworksContainer)) {
+                    document.body.removeChild(fireworksContainer);
+                }
+            }, 2000);
+        }
+
+        // 鍵盤支援
+        document.addEventListener('keydown', function(event) {
+            event.preventDefault();
+            
+            if (event.key >= '0' && event.key <= '9') {
+                appendNumber(event.key);
+            } else if (event.key === '.') {
+                appendNumber('.');
+            } else if (event.key === '+') {
+                appendOperator('+');
+            } else if (event.key === '-') {
+                appendOperator('-');
+            } else if (event.key === '*') {
+                appendOperator('*');
+            } else if (event.key === '/') {
+                appendOperator('/');
+            } else if (event.key === 'Enter' || event.key === '=') {
+                calculate();
+            } else if (event.key === 'Escape' || event.key === 'c' || event.key === 'C') {
+                clearAll();
+            } else if (event.key === 'Backspace') {
+                deleteLast();
+            }
+        });
+
+        // 載入時的歡迎動畫
+        window.addEventListener('load', function() {
+            setTimeout(createSpecialDinoAnimation, 500);
+        });
+    </script>
+</body>
+</html>
